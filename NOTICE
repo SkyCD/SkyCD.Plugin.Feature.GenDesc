@@ -42,3 +42,4 @@ License: MIT
 https://opensource.org/licenses/MIT
 
 TextMateSharp 2.0.3 evaluates grammars through the Onigwrap 1.0.10 native regex wrapper:
+https://www.nuget.org/packages/Onigwrap/1.0.10
