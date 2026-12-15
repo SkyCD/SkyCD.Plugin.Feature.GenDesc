@@ -9,7 +9,7 @@
         <Version>0.1.1</Version>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Feature.GenDesc</RepositoryUrl>
         <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
-        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageLicenseExpression>LGPL-2.0-or-later</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
