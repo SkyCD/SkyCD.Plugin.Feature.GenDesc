@@ -104,7 +104,6 @@ public sealed class GenDescPlugin :
             return;
         }
 
-        context.Progress?.Report(0);
         CatalogRecord? record;
         try
         {
@@ -127,7 +126,6 @@ public sealed class GenDescPlugin :
             return;
         }
 
-        context.Progress?.Report(25);
         var entry = GenDescEntryContext.FromRecord(record);
         var kind = string.Equals(commandId, NfoCommandId, StringComparison.OrdinalIgnoreCase)
             ? TemplateInfo.NfoKind
@@ -147,7 +145,6 @@ public sealed class GenDescPlugin :
             return;
         }
 
-        context.Progress?.Report(100);
         if (kind == TemplateInfo.NfoKind)
         {
             await SaveNfoAsync(context, entry, result, cancellationToken);
