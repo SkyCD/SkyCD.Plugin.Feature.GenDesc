@@ -66,9 +66,16 @@ public sealed class GenDescPlugin :
     /// <inheritdoc />
     public IReadOnlyCollection<MenuContribution> GetMenuContributions() =>
     [
-        new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10, true),
-        new(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription),
-            FileMenuLocation, 20, true)
+        new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10)
+        {
+            RequiresCatalogFile = true,
+            DisableHostTimeout = true
+        },
+        new(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription), FileMenuLocation, 20)
+        {
+            RequiresCatalogFile = true,
+            DisableHostTimeout = true
+        }
     ];
 
     /// <inheritdoc />
