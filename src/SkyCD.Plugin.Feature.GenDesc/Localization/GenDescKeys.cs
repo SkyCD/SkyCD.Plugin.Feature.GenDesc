@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using SkyCD.SDK.Localization;
 using SkyCD.Plugin.Feature.GenDesc.Exceptions;
 using SkyCD.UI.Localization;
@@ -25,7 +26,7 @@ public static class GenDescKeys
             if (owner?.StartsWith("SkyCD.Plugin.", StringComparison.Ordinal) == true)
             {
                 var providerNamespace = TranslationNamespace.FromAssemblyName(owner, owner);
-                var providerText = localizer.DescribeExceptionInNamespace(providerFailure, providerNamespace);
+                var providerText = DescribeInNamespace(localizer, providerFailure, providerNamespace);
                 if (providerText != providerFailure.Message)
                 {
                     return providerText;
@@ -42,7 +43,48 @@ public static class GenDescKeys
             TemplateSyntaxException syntax => [DescribeDetail(scope, syntax.Detail, syntax.Translation)],
             _ => []
         };
-        return localizer.DescribeExceptionInNamespace(exception, Namespace, arguments);
+        return DescribeInNamespace(localizer, exception, Namespace, arguments);
+    }
+
+    /// <summary>
+    /// Resolves an exception message from the given catalog, then the core catalog, falling back to
+    /// the exception message. Mirrors the host translation lookup after host main moved its
+    /// DescribeExceptionInNamespace extension into internal SkyCD.Core code (SkyCD#3060).
+    /// </summary>
+    private static string DescribeInNamespace(ILocalizationService localizer, Exception exception,
+        string namespaceName, params object[] arguments)
+    {
+        var key = ExceptionTranslationKey.FromType(exception.GetType());
+        if (arguments.Length == 0)
+        {
+            arguments = ExceptionTranslationKey.GetArguments(exception);
+        }
+
+        var fileName = (exception as FileNotFoundException)?.FileName;
+        if (arguments.Length == 0 && fileName is { Length: > 0 })
+        {
+            arguments = [fileName];
+        }
+
+        var pluginText = localizer.ForNamespace(namespaceName).Format(key, arguments);
+        if (pluginText != key)
+        {
+            return pluginText;
+        }
+
+        var core = localizer.ForNamespace("core");
+        var detailedCoreKey = key + "_with_file_name";
+        if (fileName is { Length: > 0 })
+        {
+            var detailedText = core.Format(detailedCoreKey, arguments);
+            if (detailedText != detailedCoreKey)
+            {
+                return detailedText;
+            }
+        }
+
+        var coreText = core.Format(key, arguments);
+        return coreText == key ? exception.Message : coreText;
     }
 
     private static string DescribeDetail(ILocalizationScope scope, string fallback, TemplateFailureTranslation? translation)

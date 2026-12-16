@@ -25,8 +25,14 @@ internal static class GenDescTestLocalization
         lock (Gate)
         {
             if (registered) return;
-            TranslationCatalogRegistration.Register(LocalizationService.Current, GenDescKeys.Namespace,
-                TestTranslationRegistry.Collect(registry => new GenDescPlugin(registry: registry)));
+            // The host moved TranslationCatalogRegistration into internal SkyCD.Core code
+            // (SkyCD#3060), so the plugin test suite joins embedded catalogs the same way inline.
+            var catalogs = TestTranslationRegistry.Collect(registry => new GenDescPlugin(registry: registry));
+            LocalizationService.Current.Register(GenDescKeys.Namespace, culture =>
+            {
+                var documents = catalogs.Select(catalog => catalog.GetCatalog(culture)).OfType<string>().ToArray();
+                return documents.Length == 0 ? null : string.Join("\n", documents);
+            });
             registered = true;
         }
     }
