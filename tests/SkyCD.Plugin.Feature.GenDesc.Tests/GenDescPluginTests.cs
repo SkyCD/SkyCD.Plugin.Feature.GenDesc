@@ -51,11 +51,11 @@ public class GenDescPluginTests
         Assert.Equal("File", nfo.Location);
         Assert.Equal("File", description.Location);
         Assert.False(nfo.RequiresLocalFile);
-        Assert.True(nfo.RequiresCatalogFile);
-        Assert.True(nfo.DisableHostTimeout);
+        Assert.True(nfo.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
+        Assert.False(nfo.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
         Assert.False(description.RequiresLocalFile);
-        Assert.True(description.RequiresCatalogFile);
-        Assert.True(description.DisableHostTimeout);
+        Assert.True(description.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
+        Assert.False(description.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
         Assert.Equal(10, nfo.Order);
         Assert.Equal(20, description.Order);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.GenerateNfo), nfo.Title);

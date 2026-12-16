@@ -24,7 +24,7 @@ namespace SkyCD.Plugin.Feature.GenDesc;
 
 /// <summary>
 /// Generates .nfo files and torrent-site descriptions from editable templates. The two File-menu commands are
-/// enabled only for one selected local file; template variables are the stored properties of that catalog
+/// enabled only for one selected catalog file; template variables are the stored properties of that catalog
 /// entry, read through the injected catalog service. The template editors live in the Options dialog as two
 /// pages, one per output kind.
 /// </summary>
@@ -68,13 +68,11 @@ public sealed class GenDescPlugin :
     [
         new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10)
         {
-            RequiresCatalogFile = true,
-            DisableHostTimeout = true
+            CanExecute = static context => context.Selection is [{ Kind: CatalogRecordKind.File }]
         },
         new(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription), FileMenuLocation, 20)
         {
-            RequiresCatalogFile = true,
-            DisableHostTimeout = true
+            CanExecute = static context => context.Selection is [{ Kind: CatalogRecordKind.File }]
         }
     ];
 
@@ -106,6 +104,7 @@ public sealed class GenDescPlugin :
             return;
         }
 
+        context.Progress?.Report(0);
         CatalogRecord? record;
         try
         {
@@ -128,6 +127,7 @@ public sealed class GenDescPlugin :
             return;
         }
 
+        context.Progress?.Report(25);
         var entry = GenDescEntryContext.FromRecord(record);
         var kind = string.Equals(commandId, NfoCommandId, StringComparison.OrdinalIgnoreCase)
             ? TemplateInfo.NfoKind
@@ -147,6 +147,7 @@ public sealed class GenDescPlugin :
             return;
         }
 
+        context.Progress?.Report(100);
         if (kind == TemplateInfo.NfoKind)
         {
             await SaveNfoAsync(context, entry, result, cancellationToken);
