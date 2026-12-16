@@ -50,8 +50,12 @@ public class GenDescPluginTests
         var description = contributions.Single(contribution => contribution.CommandId == DescriptionCommand);
         Assert.Equal("File", nfo.Location);
         Assert.Equal("File", description.Location);
-        Assert.True(nfo.RequiresLocalFile);
-        Assert.True(description.RequiresLocalFile);
+        Assert.False(nfo.RequiresLocalFile);
+        Assert.True(nfo.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
+        Assert.False(nfo.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
+        Assert.False(description.RequiresLocalFile);
+        Assert.True(description.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
+        Assert.False(description.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
         Assert.Equal(10, nfo.Order);
         Assert.Equal(20, description.Order);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.GenerateNfo), nfo.Title);
