@@ -8,7 +8,7 @@
 
 GenDesc writes the text you would otherwise type by hand: an `.nfo` info file, or the description you post
 alongside a file. Select one file in your catalog and GenDesc fills a template with the details you already
-store about it — title, year, genre, cast, plot — in the layout you chose. Templates come ready-made for
+store about it (title, year, genre, cast, plot) in the layout you chose. Templates come ready-made for
 movies, TV shows, music, audiobooks, e-books, comics, software, games, images, fonts and courses, and you can
 edit any of them or add your own.
 
@@ -55,13 +55,13 @@ used for matching, and individual values.
 
 Options → **GenDesc templates** holds three pages:
 
-- **Info files** — templates for `.nfo` output. The tree groups templates by site, category and language
+- **Info files**: templates for `.nfo` output. The tree groups templates by site, category and language
   (`default › Audiobook › English`). Select a template to edit its text and see a **Preview** of the rendered
   result; **New template** and **Import…** add your own, **Export template…**, **Duplicate template** and
   **Delete template…** are on the ⋯ button of each entry. Selecting a category instead of a template shows
   the **MIME types** it covers, so you can retune which file types land in that category.
-- **Post descriptions** — the same editor for the description you post to a site.
-- **Automatic translator** — chooses which configured translation service renders your text in another
+- **Post descriptions**: the same editor for the description you post to a site.
+- **Automatic translator**: chooses which configured translation service renders your text in another
   language. The default is **None**, which generates in the template's own language.
 
 Template text is a plain document with `{{ ... }}` placeholders for the stored properties of the entry, such
