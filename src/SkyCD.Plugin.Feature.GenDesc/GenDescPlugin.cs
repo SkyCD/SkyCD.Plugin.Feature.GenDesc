@@ -158,15 +158,9 @@ public sealed class GenDescPlugin :
     /// <summary>Reads the stored properties of one entry from the catalog snapshot.</summary>
     private async Task<CatalogRecord?> ReadEntryAsync(string entryId, CancellationToken cancellationToken)
     {
-        await foreach (var record in catalogService!.ReadDocumentsAsync(cancellationToken).ConfigureAwait(false))
-        {
-            if (string.Equals(record.Id, entryId, StringComparison.Ordinal))
-            {
-                return record;
-            }
-        }
+        using var repository = catalogService!.GetCatalogRepository();
+        return await repository.GetDocumentAsync(entryId, cancellationToken).ConfigureAwait(false);
 
-        return null;
     }
 
     private async Task SaveNfoAsync(MenuCommandContext context, GenDescEntryContext entry, GenDescResult result,
