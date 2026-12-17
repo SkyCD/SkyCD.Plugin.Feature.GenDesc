@@ -78,6 +78,6 @@ cares about.
   restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.slnx -c Release` and `dotnet test SkyCD.slnx -c Release --no-build`.
 
-GenDesc is licensed under the GNU Library General Public License, version 2 or any later version. See
-[LICENSE](LICENSE) for the license text and [NOTICE](NOTICE) for third-party notices. The source
-corresponding to each Marketplace package is available from the matching version tag in this repository.
+The GNU Library General Public License, version 2 or any later version, applies to this plugin.
+See [NOTICE](NOTICE) for third-party notices. The source corresponding to each Marketplace
+package is available from the matching version tag in this repository.
