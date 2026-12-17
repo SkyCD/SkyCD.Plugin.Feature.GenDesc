@@ -56,10 +56,10 @@ internal sealed class RecordingHostCommandApi : IHostCommandApi
 /// <summary>Serves one catalog snapshot so the plugin resolves the selected entry's stored properties.</summary>
 internal sealed class FakeCatalogService : ICatalogService, ICatalogRepository
 {
-        public string Id => "test";
-        public ICatalogRepository GetCatalogRepository(string? catalogId = null) => this;
-        public ICatalogRepository CreateTemporaryCatalogRepository() => throw new NotSupportedException();
-        public void Dispose() { }
+    public string Id => "test";
+    public ICatalogRepository GetCatalogRepository(string? catalogId = null) => this;
+    public ICatalogRepository CreateTemporaryCatalogRepository() => throw new NotSupportedException();
+    public void Dispose() { }
     public Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default)
         => Task.FromResult(records.SingleOrDefault(record => record.Id == id));
 
