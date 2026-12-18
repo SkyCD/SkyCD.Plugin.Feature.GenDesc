@@ -138,7 +138,7 @@ internal static class GenDescTestData
         return new CatalogRecord(entryId, fileName, CatalogRecordKind.File)
         {
             Size = 9_126_805_504,
-            Properties = properties
+            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };
     }
 }
