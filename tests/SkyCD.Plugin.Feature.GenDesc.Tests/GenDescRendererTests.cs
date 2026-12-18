@@ -110,7 +110,7 @@ public class GenDescRendererTests
 
         var record = new CatalogRecord("entry", "Example.Movie.2024.1080p.mkv", CatalogRecordKind.File)
         {
-            Properties = properties
+            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };
         return GenDescEntryContext.FromRecord(record);
     }
