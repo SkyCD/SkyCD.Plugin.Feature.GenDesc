@@ -1,0 +1,8 @@
+Scriban
+Copyright Alexandre Mutel
+Source: https://github.com/scriban/scriban
+License: BSD 2-Clause "Simplified" License
+https://opensource.org/licenses/BSD-2-Clause
+
+The GenDesc plugin renders user-editable templates with Scriban 7.6.0:
+https://www.nuget.org/packages/Scriban/7.6.0
