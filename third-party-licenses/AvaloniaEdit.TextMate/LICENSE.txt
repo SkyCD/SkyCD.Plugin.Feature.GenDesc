@@ -1,0 +1,8 @@
+AvaloniaEdit.TextMate
+Copyright 2017-2026 © The AvaloniaUI Project
+Source: https://github.com/AvaloniaUI/AvaloniaEdit
+License: MIT
+https://opensource.org/licenses/MIT
+
+The GenDesc template preview highlights TextMate grammars with AvaloniaEdit.TextMate 12.0.0:
+https://www.nuget.org/packages/AvaloniaEdit.TextMate/12.0.0

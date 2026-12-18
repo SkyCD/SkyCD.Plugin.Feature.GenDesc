@@ -31,7 +31,8 @@
         <PackageReference Include="AvaloniaEdit.TextMate" Version="12.0.0" />
     </ItemGroup>
     <ItemGroup>
-        <None Include="../../README.md;../../LICENSE;../../NOTICE" Pack="true" PackagePath="" />
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="" />
+        <None Include="../../third-party-licenses/**" Pack="true" PackagePath="third-party-licenses/" />
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
         <EmbeddedResource Include="Assets\GenDesc.tmGrammar.json" />
         <EmbeddedResource Include="Translations\*.yaml" />
