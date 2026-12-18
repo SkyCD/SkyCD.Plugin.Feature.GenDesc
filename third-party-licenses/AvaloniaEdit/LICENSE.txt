@@ -1,0 +1,8 @@
+AvaloniaEdit
+By AvaloniaEdit (AvaloniaUI project)
+Source: https://github.com/AvaloniaUI/AvaloniaEdit
+License: MIT
+https://opensource.org/licenses/MIT
+
+The GenDesc template preview embeds the AvaloniaEdit 12.0.0 editor:
+https://www.nuget.org/packages/Avalonia.AvaloniaEdit/12.0.0

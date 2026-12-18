@@ -1,0 +1,8 @@
+TextMateSharp.Grammars
+By Daniel Peñalba
+Source: https://github.com/danipen/TextMateSharp
+License: MIT
+https://opensource.org/licenses/MIT
+
+TextMate grammars and themes come from TextMateSharp.Grammars 2.0.3:
+https://www.nuget.org/packages/TextMateSharp.Grammars/2.0.3

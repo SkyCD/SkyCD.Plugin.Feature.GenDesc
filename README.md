@@ -69,6 +69,17 @@ as `{{ Title }}`, `{{ if Year }} ({{ Year }}){{ end }}` and `{{ join("Genre", ",
 start with `{{ extends }}` to inherit the shared **Site base template** and override only the blocks it
 cares about.
 
+## License
+
+[LGPL-2.0-or-later](LICENSE). Bundled dependencies retain their own licenses:
+
+- [Scriban](third-party-licenses/Scriban) (BSD-2-Clause)
+- [AvaloniaEdit](third-party-licenses/AvaloniaEdit) (MIT)
+- [AvaloniaEdit.TextMate](third-party-licenses/AvaloniaEdit.TextMate) (MIT)
+- [TextMateSharp](third-party-licenses/TextMateSharp) (MIT)
+- [TextMateSharp.Grammars](third-party-licenses/TextMateSharp.Grammars) (MIT)
+- [Onigwrap](third-party-licenses/Onigwrap) (MIT)
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Feature.GenDesc/issues).
@@ -78,6 +89,6 @@ cares about.
   restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.slnx -c Release` and `dotnet test SkyCD.slnx -c Release --no-build`.
 
-The GNU Library General Public License, version 2 or any later version, applies to this plugin.
-See [NOTICE](NOTICE) for third-party notices. The source corresponding to each Marketplace
-package is available from the matching version tag in this repository.
+The GNU Library General Public License, version 2 or any later version, applies to this plugin. See
+[third-party-licenses](third-party-licenses) for bundled dependency notices. The source corresponding to each
+Marketplace package is available from the matching version tag in this repository.
