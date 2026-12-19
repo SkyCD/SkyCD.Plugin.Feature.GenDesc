@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -32,7 +34,7 @@ public class GenDescPluginTests
                 : new Dictionary<string, string> { ["EntryId"] = entryId }
         };
 
-    private static GenDescPlugin Plugin(ICatalogService? catalog, string templateDirectory,
+    private static GenDescPlugin Plugin(ICatalogCollection? catalog, string templateDirectory,
         RecordingDialogApi? dialogs = null) =>
         new(catalogService: catalog)
         {
@@ -51,11 +53,11 @@ public class GenDescPluginTests
         Assert.Equal("File", nfo.Location);
         Assert.Equal("File", description.Location);
         Assert.False(nfo.RequiresLocalFile);
-        Assert.True(nfo.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
-        Assert.False(nfo.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
+        Assert.True(nfo.CanExecute!(new([new CatalogItem("file", "File", CatalogItemKind.File)], true)));
+        Assert.False(nfo.CanExecute(new([new CatalogItem("folder", "Folder", CatalogItemKind.Folder)], true)));
         Assert.False(description.RequiresLocalFile);
-        Assert.True(description.CanExecute!(new([new CatalogRecord("file", "File", CatalogRecordKind.File)], true)));
-        Assert.False(description.CanExecute(new([new CatalogRecord("folder", "Folder", CatalogRecordKind.Folder)], true)));
+        Assert.True(description.CanExecute!(new([new CatalogItem("file", "File", CatalogItemKind.File)], true)));
+        Assert.False(description.CanExecute(new([new CatalogItem("folder", "Folder", CatalogItemKind.Folder)], true)));
         Assert.Equal(10, nfo.Order);
         Assert.Equal(20, description.Order);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.GenerateNfo), nfo.Title);
@@ -180,7 +182,7 @@ public class GenDescPluginTests
     public async Task NonFileEntriesAreReported()
     {
         using var workspace = new TestWorkspace();
-        var folder = new CatalogRecord("entry-1", "Media", CatalogRecordKind.Folder);
+        var folder = new CatalogItem("entry-1", "Media", CatalogItemKind.Folder);
         var plugin = Plugin(new FakeCatalogService(folder), workspace.Root);
         var host = new RecordingHostCommandApi();
 
