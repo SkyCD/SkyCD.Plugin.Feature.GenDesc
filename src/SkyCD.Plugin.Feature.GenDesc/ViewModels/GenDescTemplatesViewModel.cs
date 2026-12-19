@@ -74,7 +74,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             choice.PropertyChanged -= OnCategoryMimeChoiceChanged;
         }
 
-        var registered = mimeTypes?.GetMimeTypes() ?? [];
+        var registered = mimeTypes?.MimeTypes ?? [];
         var templates = TemplatesInCategory(category).ToArray();
         var selected = templates.SelectMany(template => template.MimeList).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var extensions = templates.Where(template => template.MimeList.Count == 0)
@@ -123,7 +123,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             return;
         }
 
-        var registered = mimeTypes?.GetMimeTypes() ?? [];
+        var registered = mimeTypes?.MimeTypes ?? [];
         var selected = SplitTokens(EditorMime).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (selected.Count == 0 && HasLegacyExtensionFilter)
         {

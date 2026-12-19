@@ -45,7 +45,7 @@ public class GenDescPluginTests
     [Fact]
     public void ContributionsRegisterBothCommandsInTheFileMenu()
     {
-        var contributions = new GenDescPlugin().GetMenuContributions();
+        var contributions = new GenDescPlugin().MenuContributions;
 
         Assert.Equal(2, contributions.Count);
         var nfo = contributions.Single(contribution => contribution.CommandId == NfoCommand);
