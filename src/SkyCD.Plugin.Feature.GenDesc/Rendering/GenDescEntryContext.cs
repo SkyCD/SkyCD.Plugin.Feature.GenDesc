@@ -1,4 +1,5 @@
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,7 +22,7 @@ public sealed record GenDescEntryContext(
     IReadOnlyDictionary<string, string> Properties)
 {
     /// <summary>Binds a catalog record's stored properties directly as template variables.</summary>
-    public static GenDescEntryContext FromRecord(CatalogRecord record)
+    public static GenDescEntryContext FromRecord(CatalogItem record)
     {
         ArgumentNullException.ThrowIfNull(record);
         var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

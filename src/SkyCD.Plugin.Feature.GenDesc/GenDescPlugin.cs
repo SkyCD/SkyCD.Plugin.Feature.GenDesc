@@ -1,4 +1,6 @@
 using System;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -37,10 +39,10 @@ public sealed class GenDescPlugin :
     private string FormatText(string key, params object[] arguments) =>
         translationService?.Format(key, arguments) ?? GenDescKeys.Text.Format(key, arguments);
     internal Func<string, double, double, Func<Action, Control>, Task> ShowContentAsync { get; init; } = ContentDialog.ShowAsync;
-    private readonly ICatalogService? catalogService;
+    private readonly ICatalogCollection? catalogService;
 
     public GenDescPlugin(ITranslationService? registry = null,
-        ICatalogService? catalogService = null)
+        ICatalogCollection? catalogService = null)
     {
         registry?.RegisterCatalog(Catalogs);
         this.catalogService = catalogService;
@@ -68,11 +70,11 @@ public sealed class GenDescPlugin :
     [
         new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10)
         {
-            CanExecute = static context => context.Selection is [{ Kind: CatalogRecordKind.File }]
+            CanExecute = static context => context.Selection is [{ Kind: CatalogItemKind.File }]
         },
         new(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription), FileMenuLocation, 20)
         {
-            CanExecute = static context => context.Selection is [{ Kind: CatalogRecordKind.File }]
+            CanExecute = static context => context.Selection is [{ Kind: CatalogItemKind.File }]
         }
     ];
 
@@ -104,7 +106,7 @@ public sealed class GenDescPlugin :
             return;
         }
 
-        CatalogRecord? record;
+        CatalogItem? record;
         try
         {
             record = await ReadEntryAsync(entryId, cancellationToken);
@@ -120,7 +122,7 @@ public sealed class GenDescPlugin :
             return;
         }
 
-        if (record is not { Kind: CatalogRecordKind.File })
+        if (record is not { Kind: CatalogItemKind.File })
         {
             await NotifyAsync(context, GetText(GenDescKeys.FileUnavailable), cancellationToken);
             return;
@@ -156,10 +158,10 @@ public sealed class GenDescPlugin :
     }
 
     /// <summary>Reads the stored properties of one entry from the catalog snapshot.</summary>
-    private async Task<CatalogRecord?> ReadEntryAsync(string entryId, CancellationToken cancellationToken)
+    private async Task<CatalogItem?> ReadEntryAsync(string entryId, CancellationToken cancellationToken)
     {
-        using var repository = catalogService!.GetCatalogRepository();
-        return await repository.GetDocumentAsync(entryId, cancellationToken).ConfigureAwait(false);
+        using var repository = catalogService!.Active;
+        return await repository.Items.FindByIdAsync(entryId, cancellationToken).ConfigureAwait(false);
 
     }
 

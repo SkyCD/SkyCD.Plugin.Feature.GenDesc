@@ -1,4 +1,5 @@
 using SkyCD.SDK.Properties;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -108,7 +109,7 @@ public class GenDescRendererTests
             properties[pair.Key] = pair.Value;
         }
 
-        var record = new CatalogRecord("entry", "Example.Movie.2024.1080p.mkv", CatalogRecordKind.File)
+        var record = new CatalogItem("entry", "Example.Movie.2024.1080p.mkv", CatalogItemKind.File)
         {
             Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
         };

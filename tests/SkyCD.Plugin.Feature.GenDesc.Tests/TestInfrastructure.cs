@@ -1,4 +1,6 @@
 using SkyCD.TestSupport;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,27 +56,37 @@ internal sealed class RecordingHostCommandApi : IHostCommandApi
 }
 
 /// <summary>Serves one catalog snapshot so the plugin resolves the selected entry's stored properties.</summary>
-internal sealed class FakeCatalogService : ICatalogService, ICatalogRepository
+internal sealed class FakeCatalogService : ICatalogCollection, ICatalog, ICatalogItemsCollection
 {
     public string Id => "test";
-    public ICatalogRepository GetCatalogRepository(string? catalogId = null) => this;
-    public ICatalogRepository CreateTemporaryCatalogRepository() => throw new NotSupportedException();
+    public ICatalog Active => this;
+    public ICatalog CreateTemporary() => throw new NotSupportedException();
+    public ICatalogItemsCollection Items => this;
+    public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
+    public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    ICatalog? ICatalogQueryableCollection<ICatalog>.FindById(string id) => id == Id ? this : null;
+    Type IQueryable.ElementType => typeof(CatalogItem);
+    System.Linq.Expressions.Expression IQueryable.Expression => QueryDocuments().Expression;
+    IQueryProvider IQueryable.Provider => QueryDocuments().Provider;
+    IEnumerator<ICatalog> IEnumerable<ICatalog>.GetEnumerator() => ((IEnumerable<ICatalog>)new ICatalog[] { this }).GetEnumerator();
+    IEnumerator<CatalogItem> IEnumerable<CatalogItem>.GetEnumerator() => QueryDocuments().GetEnumerator();
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => QueryDocuments().GetEnumerator();
     public void Dispose() { }
-    public Task<CatalogRecord?> GetDocumentAsync(string id, CancellationToken cancellationToken = default)
+    public Task<CatalogItem?> GetDocumentAsync(string id, CancellationToken cancellationToken = default)
         => Task.FromResult(records.SingleOrDefault(record => record.Id == id));
 
-    private readonly IReadOnlyList<CatalogRecord> records;
+    private readonly IReadOnlyList<CatalogItem> records;
 
-    public FakeCatalogService(params CatalogRecord[] records) => this.records = records;
+    public FakeCatalogService(params CatalogItem[] records) => this.records = records;
 
     public string? OpenedCatalogPath => null;
 
-    public IQueryable<CatalogRecord> QueryDocuments() => records.AsQueryable();
+    public IQueryable<CatalogItem> QueryDocuments() => records.AsQueryable();
 
-    public Task ReplaceDocumentsAsync(IAsyncEnumerable<CatalogRecord> documents,
+    public Task ReplaceAsync(IAsyncEnumerable<CatalogItem> documents,
         CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-    public Task UpsertAsync(ICatalogMediaToken token, CatalogRecord record,
+    public Task UpsertAsync(ICatalogMediaToken token, CatalogItem record,
         CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     public Task DeleteAsync(ICatalogMediaToken token, string sourceRecordId,
@@ -120,7 +132,7 @@ internal static class GenDescTestData
     public const string MovieEntryId = "entry-1";
 
     /// <summary>A catalog file entry carrying the properties a scan and the user would store.</summary>
-    public static CatalogRecord Movie(string fileName = "Example.Movie.2024.1080p.mkv",
+    public static CatalogItem Movie(string fileName = "Example.Movie.2024.1080p.mkv",
         string entryId = MovieEntryId)
     {
         var properties = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
@@ -135,7 +147,7 @@ internal static class GenDescTestData
             ["mimetype"] = "video/x-matroska",
             ["ContentType"] = "video/x-matroska"
         };
-        return new CatalogRecord(entryId, fileName, CatalogRecordKind.File)
+        return new CatalogItem(entryId, fileName, CatalogItemKind.File)
         {
             Size = 9_126_805_504,
             Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
