@@ -47,7 +47,7 @@ skycd gendesc nfo "Example.Audiobook.m4b"
 skycd gendesc description "Example.Audiobook.m4b" --language lt
 ```
 
-`gendesc nfo` writes next to the file unless you pass `--output <path>` (`-` for stdout); `--template`,
+`gendesc nfo` writes next to the file unless you pass `--output <path>` (a single dash writes to stdout); `--template`,
 `--language`, `--mime` and a repeatable `--fact key=value` override the template, its language, the file type
 used for matching, and individual values.
 
