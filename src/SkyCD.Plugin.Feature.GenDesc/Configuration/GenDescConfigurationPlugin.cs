@@ -11,7 +11,6 @@ using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
 using SkyCD.Plugin.Feature.GenDesc.Views;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Localization;
 using SkyCD.UI.Localization;
 
@@ -21,16 +20,13 @@ namespace SkyCD.Plugin.Feature.GenDesc.Configuration;
 /// Contributes the two GenDesc template pages to Options: info files and torrent-site post descriptions.
 /// Accepting an Options page saves its templates to the template store.
 /// </summary>
-public sealed class GenDescConfigurationPlugin(ITranslationService? translationService = null, IPluginDatabaseService? database = null, IUserInterfaceService? userInterface = null) : IPluginConfigurationCapability, IMimeTypeRegistryConsumer
+public sealed class GenDescConfigurationPlugin(ITranslationService? translationService = null, IPluginDatabaseService? database = null, IUserInterfaceService? userInterface = null, IMimeTypeCollection? mimeTypes = null) : IPluginConfigurationCapability
 {
     private string GetText(string key) => translationService?.Get(key) ?? GenDescKeys.Text.Get(key);
 
     private string FormatText(string key, params object[] arguments) =>
         translationService?.Format(key, arguments) ?? GenDescKeys.Text.Format(key, arguments);
 
-    private IMimeTypeRegistry? mimeTypes;
-
-    public void InitializeMimeTypeRegistry(IMimeTypeRegistry registry) => mimeTypes = registry;
     internal const string InfoFilesConfigurationId = "gendesc-info-files";
     internal const string PostDescriptionsConfigurationId = "gendesc-post-descriptions";
 

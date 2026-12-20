@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.GenDesc.Configuration;
@@ -10,7 +12,8 @@ using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using SkyCD.TestSupport;
 using SkyCD.UI.Localization;
 using Xunit;
@@ -29,7 +32,7 @@ public class GenDescTemplatesViewModelTests
     public void CategoryMimeEditsApplyToEveryLanguageInThatSiteAndCategory()
     {
         using var workspace = new TestWorkspace();
-        var viewModel = new GenDescTemplatesViewModel(TemplateInfo.DescriptionKind, workspace.Root, new TestMimeRegistry());
+        var viewModel = new GenDescTemplatesViewModel(TemplateInfo.DescriptionKind, workspace.Root, new TestMimeCollection());
         var site = Assert.Single(viewModel.TemplateTree);
         viewModel.SelectedTreeNode = Assert.Single(site.Children, node => node.Category == "movie");
         Assert.True(viewModel.IsEditingCategory);
@@ -53,7 +56,7 @@ public class GenDescTemplatesViewModelTests
         using var workspace = new TestWorkspace();
         File.WriteAllText(Path.Combine(workspace.Root, "legacy-mime.tpl"),
             "## id=legacy-mime\n## kind=description\n## ext=.mkv .unknown\n{{ Title }}");
-        var viewModel = new GenDescTemplatesViewModel(TemplateInfo.DescriptionKind, workspace.Root, new TestMimeRegistry());
+        var viewModel = new GenDescTemplatesViewModel(TemplateInfo.DescriptionKind, workspace.Root, new TestMimeCollection());
         viewModel.SelectedTemplate = viewModel.Templates.Single(template => template.Id == "legacy-mime");
         Assert.True(viewModel.HasLegacyExtensionFilter);
         Assert.True(viewModel.MimeChoices.Single(choice => choice.Label == "video/x-matroska").IsSelected);
@@ -80,9 +83,9 @@ public class GenDescTemplatesViewModelTests
         using var workspace = new TestWorkspace();
         var callingThread = 0;
         var preparationThread = 0;
-        var capability = new GenDescConfigurationPlugin() { TemplateDirectory = workspace.Root };
-        capability.InitializeMimeTypeRegistry(new TestMimeRegistry(() =>
-            preparationThread = Environment.CurrentManagedThreadId));
+        var capability = new GenDescConfigurationPlugin(mimeTypes: new TestMimeCollection(() =>
+            preparationThread = Environment.CurrentManagedThreadId))
+        { TemplateDirectory = workspace.Root };
 
         // Use a dedicated caller so the thread pool cannot reuse its thread after the await.
         using var page = await Task.Factory.StartNew(() =>
@@ -95,16 +98,29 @@ public class GenDescTemplatesViewModelTests
         Assert.NotEqual(callingThread, preparationThread);
     }
 
-    private sealed class TestMimeRegistry(Action? onRead = null) : IMimeTypeRegistry
+    private sealed class TestMimeCollection(Action? onRead = null) : IMimeTypeCollection
     {
-        public IReadOnlyList<MimeTypeRegistration> MimeTypes
+        private readonly Dictionary<string, MimeTypeMapping> mappings = new(StringComparer.OrdinalIgnoreCase)
         {
-            get
-            {
-                onRead?.Invoke();
-                return [new("video/mp4", [".mp4"]), new("video/x-matroska", [".mkv"])];
-            }
+            ["video/mp4"] = new("video/mp4", Array.AsReadOnly(new[] { ".mp4" })),
+            ["video/x-matroska"] = new("video/x-matroska", Array.AsReadOnly(new[] { ".mkv" }))
+        };
+
+        public event EventHandler<MimeTypeMapping>? Changed { add { } remove { } }
+        private IQueryable<MimeTypeMapping> Query => mappings.Values.AsQueryable();
+        public Type ElementType => Query.ElementType;
+        public Expression Expression => Query.Expression;
+        public IQueryProvider Provider => Query.Provider;
+        public int Count => mappings.Count;
+        public MimeTypeMapping? FindById(string id) => mappings.GetValueOrDefault(id);
+
+        public IEnumerator<MimeTypeMapping> GetEnumerator()
+        {
+            onRead?.Invoke();
+            return mappings.Values.GetEnumerator();
         }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     [Fact]

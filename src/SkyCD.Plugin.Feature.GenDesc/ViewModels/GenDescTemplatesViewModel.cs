@@ -15,7 +15,7 @@ using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.Rendering;
 using SkyCD.Plugin.Feature.GenDesc.Views;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Collections;
 using SkyCD.UI.Controls.Selectors.MultiSelectDropdown;
 using SkyCD.UI.Localization;
 
@@ -35,7 +35,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             .ToDictionary(culture => culture.Name, culture => culture.DisplayName, StringComparer.OrdinalIgnoreCase);
     private readonly string directory;
     private readonly string templateKind;
-    private readonly IMimeTypeRegistry? mimeTypes;
+    private readonly IMimeTypeCollection? mimeTypes;
     private bool applyingMimeChoices;
     private TemplateStore store;
     private bool suppressPreview;
@@ -44,7 +44,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
     private TemplateInfo? editorBaseline;
     private string? editorDraftKey;
 
-    public GenDescTemplatesViewModel(string templateKind, string? directory = null, IMimeTypeRegistry? mimeTypes = null)
+    public GenDescTemplatesViewModel(string templateKind, string? directory = null, IMimeTypeCollection? mimeTypes = null)
     {
         this.templateKind = TemplateInfo.NormalizeKind(templateKind);
         this.directory = directory ?? GenDescTemplatePaths.DefaultDirectory;
@@ -74,7 +74,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             choice.PropertyChanged -= OnCategoryMimeChoiceChanged;
         }
 
-        var registered = mimeTypes?.MimeTypes ?? [];
+        var registered = mimeTypes?.ToArray() ?? [];
         var templates = TemplatesInCategory(category).ToArray();
         var selected = templates.SelectMany(template => template.MimeList).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var extensions = templates.Where(template => template.MimeList.Count == 0)
@@ -123,7 +123,7 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             return;
         }
 
-        var registered = mimeTypes?.MimeTypes ?? [];
+        var registered = mimeTypes?.ToArray() ?? [];
         var selected = SplitTokens(EditorMime).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (selected.Count == 0 && HasLegacyExtensionFilter)
         {
