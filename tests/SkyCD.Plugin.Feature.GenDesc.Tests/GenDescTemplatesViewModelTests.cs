@@ -97,10 +97,13 @@ public class GenDescTemplatesViewModelTests
 
     private sealed class TestMimeRegistry(Action? onRead = null) : IMimeTypeRegistry
     {
-        public IReadOnlyList<MimeTypeRegistration> GetMimeTypes()
+        public IReadOnlyList<MimeTypeRegistration> MimeTypes
         {
-            onRead?.Invoke();
-            return [new("video/mp4", [".mp4"]), new("video/x-matroska", [".mkv"])];
+            get
+            {
+                onRead?.Invoke();
+                return [new("video/mp4", [".mp4"]), new("video/x-matroska", [".mkv"])];
+            }
         }
     }
 

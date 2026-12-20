@@ -66,7 +66,7 @@ public sealed class GenDescPlugin :
     internal string? TemplateDirectory { get; set; }
 
     /// <inheritdoc />
-    public IReadOnlyCollection<MenuContribution> GetMenuContributions() =>
+    public IReadOnlyCollection<MenuContribution> MenuContributions =>
     [
         new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10)
         {
