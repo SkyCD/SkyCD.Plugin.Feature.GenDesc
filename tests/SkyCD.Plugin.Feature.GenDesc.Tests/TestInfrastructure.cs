@@ -64,7 +64,7 @@ internal sealed class FakeCatalogService : ICatalogCollection, ICatalog, ICatalo
     public ICatalog Active => this;
     public ICatalog CreateTemporary() => throw new NotSupportedException();
     public ICatalogItemsCollection Items => this;
-    public ICatalogActionLogCollection ActionLog { get; } = new CatalogActionLogSnapshot([]);
+    public IActionLogCollection ActionLog { get; } = new ActionLogSnapshot([]);
     public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
     public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     ICatalog? IQueryableCollection<ICatalog, string>.FindById(string id) => id == Id ? this : null;
