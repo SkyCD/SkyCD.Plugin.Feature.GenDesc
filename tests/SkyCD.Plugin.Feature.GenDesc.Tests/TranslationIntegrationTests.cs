@@ -37,7 +37,7 @@ public sealed class TranslationIntegrationTests
         var consumer = factory.BuildFromAssembly(typeof(TranslationConsumer).Assembly);
 
         Assert.Single(provider.Capabilities.OfType<IAutomaticTranslatorCapability>());
-        Assert.Empty(generator.RequiredProviderIds);
+        Assert.Empty(generator.RequiredPluginIds);
         manager.ApplyDiscovery(new PluginDiscovery([provider, generator, consumer], []));
         manager.SavePluginEnabledStates([(provider.Id, true), (generator.Id, true)]);
         manager.ApplyDiscovery(new PluginDiscovery([provider, generator, consumer], []));
