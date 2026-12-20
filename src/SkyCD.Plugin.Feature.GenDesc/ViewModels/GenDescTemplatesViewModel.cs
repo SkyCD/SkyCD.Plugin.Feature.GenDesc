@@ -79,9 +79,9 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
         var selected = templates.SelectMany(template => template.MimeList).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var extensions = templates.Where(template => template.MimeList.Count == 0)
             .SelectMany(template => template.ExtensionList).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        selected.UnionWith(registered.Where(row => row.Value.Any(extensions.Contains)).Select(row => row.Key));
-        categoryMimeChoices = registered.Select(row => row.Key)
-            .Concat(registered.Select(row => row.Key[..row.Key.IndexOf('/')] + "/*"))
+        selected.UnionWith(registered.Where(row => row.Extensions.Any(extensions.Contains)).Select(row => row.MimeType));
+        categoryMimeChoices = registered.Select(row => row.MimeType)
+            .Concat(registered.Select(row => row.MimeType[..row.MimeType.IndexOf('/')] + "/*"))
             .Concat(selected).Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderByDescending(selected.Contains).ThenBy(label => label, StringComparer.OrdinalIgnoreCase)
             .Select(label => new MultiSelectOptionItem { Label = label, IsSelected = selected.Contains(label) }).ToArray();
@@ -128,11 +128,11 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
         if (selected.Count == 0 && HasLegacyExtensionFilter)
         {
             var suffixes = SplitTokens(EditorExtensions).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            selected.UnionWith(registered.Where(row => row.Value.Any(suffixes.Contains)).Select(row => row.Key));
+            selected.UnionWith(registered.Where(row => row.Extensions.Any(suffixes.Contains)).Select(row => row.MimeType));
         }
 
-        var available = registered.Select(row => row.Key)
-            .Concat(registered.Select(row => row.Key[..row.Key.IndexOf('/')] + "/*"))
+        var available = registered.Select(row => row.MimeType)
+            .Concat(registered.Select(row => row.MimeType[..row.MimeType.IndexOf('/')] + "/*"))
             .Concat(selected).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
         foreach (var choice in MimeChoices)
         {

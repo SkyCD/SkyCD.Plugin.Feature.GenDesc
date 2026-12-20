@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -14,6 +13,7 @@ using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Collections;
+using SkyCD.SDK.Models;
 using SkyCD.TestSupport;
 using SkyCD.UI.Localization;
 using Xunit;
@@ -100,29 +100,24 @@ public class GenDescTemplatesViewModelTests
 
     private sealed class TestMimeCollection(Action? onRead = null) : IMimeTypeCollection
     {
-        private readonly Dictionary<string, string[]> mappings = new(StringComparer.OrdinalIgnoreCase)
+        private readonly Dictionary<string, MimeTypeMapping> mappings = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["video/mp4"] = [".mp4"],
-            ["video/x-matroska"] = [".mkv"]
+            ["video/mp4"] = new("video/mp4", Array.AsReadOnly(new[] { ".mp4" })),
+            ["video/x-matroska"] = new("video/x-matroska", Array.AsReadOnly(new[] { ".mkv" }))
         };
 
-        public event EventHandler<KeyValuePair<string, string[]>>? Changed { add { } remove { } }
-        private IQueryable<KeyValuePair<string, string[]>> Query => mappings.AsQueryable();
+        public event EventHandler<MimeTypeMapping>? Changed { add { } remove { } }
+        private IQueryable<MimeTypeMapping> Query => mappings.Values.AsQueryable();
         public Type ElementType => Query.ElementType;
         public Expression Expression => Query.Expression;
         public IQueryProvider Provider => Query.Provider;
         public int Count => mappings.Count;
-        public IEnumerable<string> Keys => mappings.Keys;
-        public IEnumerable<string[]> Values => mappings.Values;
-        public string[] this[string key] => mappings[key];
-        public bool ContainsKey(string key) => mappings.ContainsKey(key);
-        public bool TryGetValue(string key, [MaybeNullWhen(false)] out string[] value) =>
-            mappings.TryGetValue(key, out value);
+        public MimeTypeMapping? FindById(string id) => mappings.GetValueOrDefault(id);
 
-        public IEnumerator<KeyValuePair<string, string[]>> GetEnumerator()
+        public IEnumerator<MimeTypeMapping> GetEnumerator()
         {
             onRead?.Invoke();
-            return mappings.GetEnumerator();
+            return mappings.Values.GetEnumerator();
         }
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
