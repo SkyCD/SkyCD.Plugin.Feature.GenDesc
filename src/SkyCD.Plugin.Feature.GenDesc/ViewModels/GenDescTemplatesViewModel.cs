@@ -388,15 +388,19 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
     [RelayCommand]
     private void Save() => SaveDrafts();
 
-    internal bool SaveDrafts()
+    internal bool IsChanged
+    {
+        get
+        {
+            CaptureDraft();
+            return drafts.Count > 0;
+        }
+    }
+
+    internal bool ValidateDrafts(out List<TemplateInfo> pending)
     {
         CaptureDraft();
-        if (drafts.Count == 0)
-        {
-            return true;
-        }
-
-        var pending = new List<TemplateInfo>(drafts.Count);
+        pending = new List<TemplateInfo>(drafts.Count);
         foreach (var (key, draft) in drafts)
         {
             if (!TryValidate(draft, out var template))
@@ -444,6 +448,13 @@ public sealed partial class GenDescTemplatesViewModel : ObservableObject
             }
         }
 
+        return true;
+    }
+
+    internal bool SaveDrafts()
+    {
+        if (!ValidateDrafts(out var pending)) return false;
+        if (pending.Count == 0) return true;
         try
         {
             foreach (var template in pending)
