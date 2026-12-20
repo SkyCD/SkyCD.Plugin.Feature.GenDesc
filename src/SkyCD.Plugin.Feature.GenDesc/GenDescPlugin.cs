@@ -32,7 +32,7 @@ namespace SkyCD.Plugin.Feature.GenDesc;
 /// </summary>
 public sealed class GenDescPlugin :
     IMenuPluginCapability,
-    IPluginSettingsConsumer
+    IDisposable
 {
     private string GetText(string key) => translationService?.Get(key) ?? GenDescKeys.Text.Get(key);
 
@@ -42,11 +42,17 @@ public sealed class GenDescPlugin :
     private readonly ICatalogCollection? catalogService;
 
     public GenDescPlugin(ITranslationService? registry = null,
-        ICatalogCollection? catalogService = null)
+        ICatalogCollection? catalogService = null, IPluginDatabaseService? database = null)
     {
         registry?.RegisterCatalog(Catalogs);
         this.catalogService = catalogService;
         translationService = registry;
+        if (database is not null)
+        {
+            storage = database.GetSettingsCollection<GenDescSettings, string>();
+            OnSettingsChanged(this, storage.Get());
+            storage.Changed += OnSettingsChanged;
+        }
     }
 
     private const string NfoCommandId = "skycd.gendesc.nfo";
@@ -58,9 +64,13 @@ public sealed class GenDescPlugin :
 
     private readonly ITranslationService? translationService;
     private volatile string? translatorId;
+    private readonly SkyCD.SDK.Collections.IPluginSettingsCollection<GenDescSettings, string>? storage;
 
-    public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
-        translatorId = settings.GetValueOrDefault(GenDescConfigurationPlugin.AutomaticTranslatorSetting);
+    private void OnSettingsChanged(object? sender, GenDescSettings settings) => translatorId = settings.AutomaticTranslator;
+    public void Dispose()
+    {
+        if (storage is not null) storage.Changed -= OnSettingsChanged;
+    }
 
     /// <summary>Overrides the user template directory in tests; production uses the shared default.</summary>
     internal string? TemplateDirectory { get; set; }

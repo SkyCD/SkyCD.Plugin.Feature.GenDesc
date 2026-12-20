@@ -88,7 +88,7 @@ public class GenDescTemplatesViewModelTests
         using var page = await Task.Factory.StartNew(() =>
         {
             callingThread = Environment.CurrentManagedThreadId;
-            return capability.CreatePageAsync(new PluginConfigurationRequest { ConfigurationId = configurationId });
+            return capability.ConfigurationPages[configurationId].CreatePageAsync();
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap();
 
         Assert.NotEqual(0, preparationThread);

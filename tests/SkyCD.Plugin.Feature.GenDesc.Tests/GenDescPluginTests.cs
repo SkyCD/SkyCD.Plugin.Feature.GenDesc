@@ -69,15 +69,15 @@ public class GenDescPluginTests
     {
         var group = GenDescKeys.Text.Get(GenDescKeys.OptionsGroup);
         var capability = new GenDescConfigurationPlugin();
-        var info = capability.Configurations[0];
-        var descriptions = capability.Configurations[1];
+        var info = capability.ConfigurationPages["gendesc-info-files"];
+        var descriptions = capability.ConfigurationPages["gendesc-post-descriptions"];
 
-        Assert.Equal("gendesc-info-files", info.ConfigurationId);
+        Assert.Contains("gendesc-info-files", capability.ConfigurationPages.Keys);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.InfoFilesTitle), info.Title);
         Assert.Equal(50, info.Order);
         Assert.Equal(group, info.Group);
 
-        Assert.Equal("gendesc-post-descriptions", descriptions.ConfigurationId);
+        Assert.Contains("gendesc-post-descriptions", capability.ConfigurationPages.Keys);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.PostDescriptionsTitle), descriptions.Title);
         Assert.Equal(51, descriptions.Order);
         Assert.Equal(group, descriptions.Group);
@@ -99,35 +99,20 @@ public class GenDescPluginTests
     }
 
     [Fact]
-    public async Task ConfigurationPageAcceptsSupportedDraftAndLeavesSettingsUnchanged()
+    public async Task ConfigurationPageValidatesUnchangedTemplates()
     {
         using var workspace = new TestWorkspace();
         var capability = new GenDescConfigurationPlugin() { TemplateDirectory = workspace.Root };
-        var page = await capability.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = "gendesc-info-files",
-            CurrentSettings = new Dictionary<string, string?> { ["kept"] = "value" }
-        });
-
-        var result = await page.AcceptAsync();
-
-        Assert.True(result.Success);
-        Assert.Equal("value", result.Settings["kept"]);
+        using var page = await capability.ConfigurationPages["gendesc-info-files"].CreatePageAsync();
+        Assert.False(page.IsChanged);
+        Assert.True(await page.ValidateAsync());
     }
 
     [Fact]
-    public async Task ConfigurationPageRejectsUnknownConfiguration()
+    public void ConfigurationPageRejectsUnknownConfiguration()
     {
         var capability = new GenDescConfigurationPlugin();
-        var page = await capability.CreatePageAsync(new PluginConfigurationRequest
-        {
-            ConfigurationId = "gendesc-unknown"
-        });
-
-        var result = await page.AcceptAsync();
-
-        Assert.False(result.Success);
-        Assert.Contains("gendesc-unknown", result.Error);
+        Assert.False(capability.ConfigurationPages.ContainsKey("gendesc-unknown"));
     }
 
     [Fact]
