@@ -25,25 +25,18 @@ public class GenDescPluginTests
 
     static GenDescPluginTests() => GenDescTestLocalization.EnsureRegistered();
 
-    private static MenuCommandContext Context(RecordingHostCommandApi host, string? entryId = "entry-1") =>
-        new()
-        {
-            HostApi = host,
-            Properties = entryId is null
-                ? new Dictionary<string, string>()
-                : new Dictionary<string, string> { ["EntryId"] = entryId }
-        };
+    private static IReadOnlyCollection<CatalogItem> Selection(string? id = "entry-1") =>
+        id is null ? [] : [new CatalogItem(id, "Selected", CatalogItemKind.File)];
 
-    private static GenDescPlugin Plugin(ICatalogCollection? catalog, string templateDirectory,
-        RecordingDialogApi? dialogs = null) =>
-        new(catalogService: catalog)
+    private static GenDescPlugin Plugin(string templateDirectory, RecordingHostCommandApi host,
+        RecordingDialogApi? dialogs = null) => new(hostApi: host)
         {
             TemplateDirectory = templateDirectory,
             ShowContentAsync = (dialogs ?? new RecordingDialogApi()).ShowAsync
         };
 
     [Fact]
-    public void ContributionsRegisterBothCommandsInTheFileMenu()
+    public async Task ContributionsRegisterBothCommandsInTheFileMenu()
     {
         var contributions = new GenDescPlugin().MenuContributions;
 
@@ -52,12 +45,10 @@ public class GenDescPluginTests
         var description = contributions.Single(contribution => contribution.CommandId == DescriptionCommand);
         Assert.Equal("File", nfo.Location);
         Assert.Equal("File", description.Location);
-        Assert.False(nfo.RequiresLocalFile);
-        Assert.True(nfo.CanExecute!(new([new CatalogItem("file", "File", CatalogItemKind.File)], true)));
-        Assert.False(nfo.CanExecute(new([new CatalogItem("folder", "Folder", CatalogItemKind.Folder)], true)));
-        Assert.False(description.RequiresLocalFile);
-        Assert.True(description.CanExecute!(new([new CatalogItem("file", "File", CatalogItemKind.File)], true)));
-        Assert.False(description.CanExecute(new([new CatalogItem("folder", "Folder", CatalogItemKind.Folder)], true)));
+        Assert.True(await nfo.IsEnabledAsync(new FakeCatalogService(), [new CatalogItem("file", "File", CatalogItemKind.File)]));
+        Assert.False(await nfo.IsEnabledAsync(new FakeCatalogService(), [new CatalogItem("folder", "Folder", CatalogItemKind.Folder)]));
+        Assert.True(await description.IsEnabledAsync(new FakeCatalogService(), [new CatalogItem("file", "File", CatalogItemKind.File)]));
+        Assert.False(await description.IsEnabledAsync(new FakeCatalogService(), [new CatalogItem("folder", "Folder", CatalogItemKind.Folder)]));
         Assert.Equal(10, nfo.Order);
         Assert.Equal(20, description.Order);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.GenerateNfo), nfo.Title);
@@ -116,13 +107,14 @@ public class GenDescPluginTests
     }
 
     [Fact]
-    public async Task UnknownCommandsAreIgnored()
+    public void UnknownCommandsAreAbsent()
     {
         using var workspace = new TestWorkspace();
-        var plugin = Plugin(new FakeCatalogService(GenDescTestData.Movie()), workspace.Root);
+        var catalog = new FakeCatalogService(GenDescTestData.Movie());
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.Root, host);
 
-        await plugin.ExecuteMenuCommandAsync("skycd.gendesc.other", Context(host));
+        Assert.DoesNotContain(plugin.MenuContributions, item => item.CommandId == "skycd.gendesc.other");
 
         Assert.Empty(host.Messages);
     }
@@ -131,34 +123,24 @@ public class GenDescPluginTests
     public async Task MissingSelectionIsReported()
     {
         using var workspace = new TestWorkspace();
-        var plugin = Plugin(new FakeCatalogService(GenDescTestData.Movie()), workspace.Root);
+        var catalog = new FakeCatalogService(GenDescTestData.Movie());
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.Root, host);
 
-        await plugin.ExecuteMenuCommandAsync(NfoCommand, Context(host, entryId: null));
+        await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection(null));
 
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.NoSelection), Assert.Single(host.Messages));
-    }
-
-    [Fact]
-    public async Task MissingCatalogServiceIsReported()
-    {
-        using var workspace = new TestWorkspace();
-        var plugin = new GenDescPlugin() { TemplateDirectory = workspace.Root };
-        var host = new RecordingHostCommandApi();
-
-        await plugin.ExecuteMenuCommandAsync(DescriptionCommand, Context(host));
-
-        Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.HostUnavailable), Assert.Single(host.Messages));
     }
 
     [Fact]
     public async Task UnavailableEntriesAreReported()
     {
         using var workspace = new TestWorkspace();
-        var plugin = Plugin(new FakeCatalogService(), workspace.Root);
+        var catalog = new FakeCatalogService();
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.Root, host);
 
-        await plugin.ExecuteMenuCommandAsync(NfoCommand, Context(host, "gone"));
+        await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection("gone"));
 
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.FileUnavailable), Assert.Single(host.Messages));
     }
@@ -168,10 +150,11 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var folder = new CatalogItem("entry-1", "Media", CatalogItemKind.Folder);
-        var plugin = Plugin(new FakeCatalogService(folder), workspace.Root);
+        var catalog = new FakeCatalogService(folder);
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.Root, host);
 
-        await plugin.ExecuteMenuCommandAsync(NfoCommand, Context(host));
+        await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection());
 
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.FileUnavailable), Assert.Single(host.Messages));
     }
@@ -181,11 +164,12 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var dialogs = new RecordingDialogApi();
-        var plugin = Plugin(new FakeCatalogService(GenDescTestData.Movie()), workspace.GetPath("templates"),
-            dialogs);
+        var catalog = new FakeCatalogService(GenDescTestData.Movie());
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.GetPath("templates"), host,
+            dialogs);
 
-        await plugin.ExecuteMenuCommandAsync(NfoCommand, Context(host));
+        await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection());
 
         var request = Assert.Single(dialogs.Requests);
         Assert.Equal(GenDescKeys.Text.Get(GenDescKeys.SaveNfoTitle) + " - Example.Movie.2024.1080p.mkv",
@@ -254,11 +238,12 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var dialogs = new RecordingDialogApi();
-        var plugin = Plugin(new FakeCatalogService(GenDescTestData.Movie()), workspace.GetPath("templates"),
-            dialogs);
+        var catalog = new FakeCatalogService(GenDescTestData.Movie());
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(workspace.GetPath("templates"), host,
+            dialogs);
 
-        await plugin.ExecuteMenuCommandAsync(DescriptionCommand, Context(host));
+        await plugin.MenuContributions.Single(item => item.CommandId == DescriptionCommand).ExecuteAsync(catalog, Selection());
 
         var request = Assert.Single(dialogs.Requests);
         Assert.Equal(640, request.Width);
@@ -278,10 +263,11 @@ public class GenDescPluginTests
             "## id=default-description-movie\n## kind=description\n## category=movie\n## lang=en\n## mime=video/*\n## ext=.mkv\n{{ if Year }}broken");
         await File.WriteAllTextAsync(Path.Combine(directory, "default-description-movie-lt.tpl"),
             "## id=default-description-movie-lt\n## kind=description\n## category=movie\n## lang=lt\n## mime=video/*\n## ext=.mkv\n{{ if Year }}broken");
-        var plugin = Plugin(new FakeCatalogService(GenDescTestData.Movie()), directory, new RecordingDialogApi());
+        var catalog = new FakeCatalogService(GenDescTestData.Movie());
         var host = new RecordingHostCommandApi();
+        var plugin = Plugin(directory, host, new RecordingDialogApi());
 
-        await plugin.ExecuteMenuCommandAsync(DescriptionCommand, Context(host));
+        await plugin.MenuContributions.Single(item => item.CommandId == DescriptionCommand).ExecuteAsync(catalog, Selection());
 
         Assert.Contains("was not found", Assert.Single(host.Messages));
     }

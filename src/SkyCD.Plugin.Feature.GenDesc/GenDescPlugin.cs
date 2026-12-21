@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
@@ -39,13 +40,13 @@ public sealed class GenDescPlugin :
     private string FormatText(string key, params object[] arguments) =>
         translationService?.Format(key, arguments) ?? GenDescKeys.Text.Format(key, arguments);
     internal Func<string, double, double, Func<Action, Control>, Task> ShowContentAsync { get; init; } = ContentDialog.ShowAsync;
-    private readonly ICatalogCollection? catalogService;
+    private readonly IHostCommandApi? hostApi;
 
     public GenDescPlugin(ITranslationService? registry = null,
-        ICatalogCollection? catalogService = null, IPluginDatabaseService? database = null)
+        IPluginDatabaseService? database = null, IHostCommandApi? hostApi = null)
     {
         registry?.RegisterCatalog(Catalogs);
-        this.catalogService = catalogService;
+        this.hostApi = hostApi;
         translationService = registry;
         if (database is not null)
         {
@@ -76,50 +77,33 @@ public sealed class GenDescPlugin :
     internal string? TemplateDirectory { get; set; }
 
     /// <inheritdoc />
-    public IReadOnlyCollection<MenuContribution> MenuContributions =>
+    public IReadOnlyCollection<IPositionedMenuItem> MenuContributions =>
     [
-        new(NfoCommandId, GetText(GenDescKeys.GenerateNfo), FileMenuLocation, 10)
-        {
-            CanExecute = static context => context.Selection is [{ Kind: CatalogItemKind.File }]
-        },
-        new(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription), FileMenuLocation, 20)
-        {
-            CanExecute = static context => context.Selection is [{ Kind: CatalogItemKind.File }]
-        }
+        CreateItem(NfoCommandId, GetText(GenDescKeys.GenerateNfo), 10),
+        CreateItem(DescriptionCommandId, GetText(GenDescKeys.GenerateDescription), 20)
     ];
 
-    /// <inheritdoc />
-    public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        if (!string.Equals(commandId, NfoCommandId, StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(commandId, DescriptionCommandId, StringComparison.OrdinalIgnoreCase))
+    private PluginMenuItem CreateItem(string id, string title, int order) =>
+        new(id, title, FileMenuLocation, order)
         {
-            return;
-        }
+            Enabled = (_, selection) => Task.FromResult(selection.ToArray() is [{ Kind: CatalogItemKind.File }]),
+            Run = (active, selection, token) => ExecuteAsync(id, active, selection, token)
+        };
 
-        var entryId = context.Properties is not null &&
-                      context.Properties.TryGetValue("EntryId", out var selectedId) &&
-                      !string.IsNullOrWhiteSpace(selectedId)
-            ? selectedId
-            : null;
+    /// <inheritdoc />
+    private async Task ExecuteAsync(string commandId, ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selection, CancellationToken cancellationToken)
+    {
+        var entryId = selection.Count == 1 ? selection.Single().Id : null;
         if (entryId is null)
         {
-            await NotifyAsync(context, GetText(GenDescKeys.NoSelection), cancellationToken);
-            return;
-        }
-
-        if (catalogService is null)
-        {
-            await NotifyAsync(context, GetText(GenDescKeys.HostUnavailable), cancellationToken);
+            await NotifyAsync(GetText(GenDescKeys.NoSelection), cancellationToken);
             return;
         }
 
         CatalogItem? record;
         try
         {
-            record = await ReadEntryAsync(entryId, cancellationToken);
+            record = await activeCatalog.Items.FindByIdAsync(entryId, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -127,14 +111,14 @@ public sealed class GenDescPlugin :
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            await NotifyAsync(context, FormatText(GenDescKeys.GenerationFailed,
+            await NotifyAsync(FormatText(GenDescKeys.GenerationFailed,
                 exception.Message), cancellationToken);
             return;
         }
 
         if (record is not { Kind: CatalogItemKind.File })
         {
-            await NotifyAsync(context, GetText(GenDescKeys.FileUnavailable), cancellationToken);
+            await NotifyAsync(GetText(GenDescKeys.FileUnavailable), cancellationToken);
             return;
         }
 
@@ -152,14 +136,14 @@ public sealed class GenDescPlugin :
         catch (Exception exception) when (exception is GenDescGenerationException or TemplateSyntaxException
                                               or IOException or UnauthorizedAccessException)
         {
-            await NotifyAsync(context, FormatText(GenDescKeys.GenerationFailed,
+            await NotifyAsync(FormatText(GenDescKeys.GenerationFailed,
                 GenDescKeys.DescribeException(exception)), cancellationToken);
             return;
         }
 
         if (kind == TemplateInfo.NfoKind)
         {
-            await SaveNfoAsync(context, entry, result, cancellationToken);
+            await SaveNfoAsync(entry, result, cancellationToken);
         }
         else
         {
@@ -167,21 +151,13 @@ public sealed class GenDescPlugin :
         }
     }
 
-    /// <summary>Reads the stored properties of one entry from the catalog snapshot.</summary>
-    private async Task<CatalogItem?> ReadEntryAsync(string entryId, CancellationToken cancellationToken)
-    {
-        using var repository = catalogService!.Active;
-        return await repository.Items.FindByIdAsync(entryId, cancellationToken).ConfigureAwait(false);
-
-    }
-
-    private async Task SaveNfoAsync(MenuCommandContext context, GenDescEntryContext entry, GenDescResult result,
+    private async Task SaveNfoAsync(GenDescEntryContext entry, GenDescResult result,
         CancellationToken cancellationToken)
     {
         var title = GetText(GenDescKeys.SaveNfoTitle) + " - " + entry.FileName;
         var suggestedName = Path.GetFileNameWithoutExtension(entry.FileName) + ".nfo";
         var viewModel = new NfoSaveDialogViewModel(title, suggestedName, result.Text,
-            path => NotifyAsync(context, FormatText(GenDescKeys.NfoSaved, path),
+            path => NotifyAsync(FormatText(GenDescKeys.NfoSaved, path),
                 cancellationToken));
         await ShowContentAsync(title, 520, 240,
             close => new NfoSaveDialogView(viewModel, close));
@@ -194,6 +170,6 @@ public sealed class GenDescPlugin :
             close => new DescriptionDialogView(title, result.Text, close));
     }
 
-    private static Task NotifyAsync(MenuCommandContext context, string message, CancellationToken cancellationToken) =>
-        context.HostApi?.NotifyAsync(message, cancellationToken) ?? Task.CompletedTask;
+    private Task NotifyAsync(string message, CancellationToken cancellationToken) =>
+        hostApi?.NotifyAsync(message, cancellationToken) ?? Task.CompletedTask;
 }
