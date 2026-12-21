@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using SkyCD.Plugin.Feature.GenDesc.Models;
-using SkyCD.SDK.Capabilities.Catalog;
+
 
 namespace SkyCD.Plugin.Feature.GenDesc.Rendering;
 

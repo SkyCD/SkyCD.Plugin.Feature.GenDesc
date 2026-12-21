@@ -1,6 +1,8 @@
+using SkyCD.SDK.UI;
 using SkyCD.TestSupport;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,10 +10,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.GenDesc.Localization;
 using SkyCD.Plugin.Feature.GenDesc.Views;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Menu;
+
+using SkyCD.SDK.UI.Menu;
 using Avalonia.Controls;
-using SkyCD.SDK.Services;
+
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.GenDesc.Tests;
@@ -41,15 +43,13 @@ internal static class GenDescTestLocalization
 
 }
 
-internal sealed class RecordingHostCommandApi : IHostCommandApi
+internal sealed class RecordingUserInterfaceService : TestUserInterfaceService
 {
     public List<string> Messages { get; } = [];
 
-    public Task NavigateToNodeAsync(long nodeId, CancellationToken cancellationToken = default) =>
-        Task.CompletedTask;
-
-    public Task NotifyAsync(string message, CancellationToken cancellationToken = default)
+    public override Task NotifyAsync(string message, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Messages.Add(message);
         return Task.CompletedTask;
     }
@@ -65,7 +65,7 @@ internal sealed class FakeCatalogService : ICatalogCollection, ICatalog, ICatalo
     public ICatalog CreateTemporary() => throw new NotSupportedException();
     public ICatalogItemsCollection Items => this;
 
-    public SkyCD.SDK.Properties.PropertiesCollection Properties { get; } = new();
+    public SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection Properties { get; } = new();
     public Task SaveAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     ICatalog? IQueryableCollection<ICatalog, string>.FindById(string id) => id == Id ? this : null;
     Type IQueryable.ElementType => typeof(CatalogItem);
@@ -149,7 +149,7 @@ internal static class GenDescTestData
         return new CatalogItem(entryId, fileName, CatalogItemKind.File)
         {
             Size = 9_126_805_504,
-            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
+            Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties)
         };
     }
 }

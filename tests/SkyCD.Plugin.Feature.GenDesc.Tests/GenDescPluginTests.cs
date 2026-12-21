@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+
+using SkyCD.SDK.Database.Catalog.Items;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,10 +8,10 @@ using SkyCD.Plugin.Feature.GenDesc.Configuration;
 using SkyCD.Plugin.Feature.GenDesc.Localization;
 using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Services;
+
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.UI.Menu;
+
 using SkyCD.TestSupport;
 using SkyCD.UI.Localization;
 using Xunit;
@@ -28,7 +28,7 @@ public class GenDescPluginTests
     private static IReadOnlyCollection<CatalogItem> Selection(string? id = "entry-1") =>
         id is null ? [] : [new CatalogItem(id, "Selected", CatalogItemKind.File)];
 
-    private static GenDescPlugin Plugin(string templateDirectory, RecordingHostCommandApi host,
+    private static GenDescPlugin Plugin(string templateDirectory, RecordingUserInterfaceService host,
         RecordingDialogApi? dialogs = null) => new(hostApi: host)
         {
             TemplateDirectory = templateDirectory,
@@ -111,7 +111,7 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var catalog = new FakeCatalogService(GenDescTestData.Movie());
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.Root, host);
 
         Assert.DoesNotContain(plugin.MenuContributions, item => item.CommandId == "skycd.gendesc.other");
@@ -124,7 +124,7 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var catalog = new FakeCatalogService(GenDescTestData.Movie());
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.Root, host);
 
         await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection(null));
@@ -137,7 +137,7 @@ public class GenDescPluginTests
     {
         using var workspace = new TestWorkspace();
         var catalog = new FakeCatalogService();
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.Root, host);
 
         await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection("gone"));
@@ -151,7 +151,7 @@ public class GenDescPluginTests
         using var workspace = new TestWorkspace();
         var folder = new CatalogItem("entry-1", "Media", CatalogItemKind.Folder);
         var catalog = new FakeCatalogService(folder);
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.Root, host);
 
         await plugin.MenuContributions.Single(item => item.CommandId == NfoCommand).ExecuteAsync(catalog, Selection());
@@ -165,7 +165,7 @@ public class GenDescPluginTests
         using var workspace = new TestWorkspace();
         var dialogs = new RecordingDialogApi();
         var catalog = new FakeCatalogService(GenDescTestData.Movie());
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.GetPath("templates"), host,
             dialogs);
 
@@ -239,7 +239,7 @@ public class GenDescPluginTests
         using var workspace = new TestWorkspace();
         var dialogs = new RecordingDialogApi();
         var catalog = new FakeCatalogService(GenDescTestData.Movie());
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(workspace.GetPath("templates"), host,
             dialogs);
 
@@ -264,7 +264,7 @@ public class GenDescPluginTests
         await File.WriteAllTextAsync(Path.Combine(directory, "default-description-movie-lt.tpl"),
             "## id=default-description-movie-lt\n## kind=description\n## category=movie\n## lang=lt\n## mime=video/*\n## ext=.mkv\n{{ if Year }}broken");
         var catalog = new FakeCatalogService(GenDescTestData.Movie());
-        var host = new RecordingHostCommandApi();
+        var host = new RecordingUserInterfaceService();
         var plugin = Plugin(directory, host, new RecordingDialogApi());
 
         await plugin.MenuContributions.Single(item => item.CommandId == DescriptionCommand).ExecuteAsync(catalog, Selection());

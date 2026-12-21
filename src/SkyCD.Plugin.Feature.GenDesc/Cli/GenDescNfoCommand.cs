@@ -2,13 +2,13 @@ using System;
 using System.Threading.Tasks;
 using CommandDotNet;
 using SkyCD.Plugin.Feature.GenDesc.Localization;
-using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.GenDesc.Cli;
 
 /// <summary>Generates an .nfo file for a local file using the matching template.</summary>
 [Command("nfo", Description = GenDescKeys.CatalogNamespace + ".message.cli_help.gen_desc_nfo.description")]
-public sealed class GenDescNfoCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class GenDescNfoCommand : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     private volatile GenDescCliOperations operations = new();
     internal void SetOperations(GenDescCliOperations value) => operations = value;

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.GenDesc.Exceptions;
 using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.Parsing;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Localization;
 
 namespace SkyCD.Plugin.Feature.GenDesc.Rendering;
 
