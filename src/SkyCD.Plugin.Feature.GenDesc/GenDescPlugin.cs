@@ -1,7 +1,9 @@
+using SkyCD.SDK.UI;
 using System.Linq;
 using System;
-using SkyCD.SDK.Collections;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -14,13 +16,12 @@ using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.Rendering;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
 using SkyCD.Plugin.Feature.GenDesc.Views;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Menu;
+
+using SkyCD.SDK.UI.Menu;
 using Avalonia.Controls;
 using SkyCD.UI.Dialogs;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.UI.Configuration;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.GenDesc;
@@ -40,10 +41,10 @@ public sealed class GenDescPlugin :
     private string FormatText(string key, params object[] arguments) =>
         translationService?.Format(key, arguments) ?? GenDescKeys.Text.Format(key, arguments);
     internal Func<string, double, double, Func<Action, Control>, Task> ShowContentAsync { get; init; } = ContentDialog.ShowAsync;
-    private readonly IHostCommandApi? hostApi;
+    private readonly IUserInterfaceService? hostApi;
 
     public GenDescPlugin(ITranslationService? registry = null,
-        IPluginDatabaseService? database = null, IHostCommandApi? hostApi = null)
+        IPluginDatabaseService? database = null, IUserInterfaceService? hostApi = null)
     {
         registry?.RegisterCatalog(Catalogs);
         this.hostApi = hostApi;
@@ -65,7 +66,7 @@ public sealed class GenDescPlugin :
 
     private readonly ITranslationService? translationService;
     private volatile string? translatorId;
-    private readonly SkyCD.SDK.Collections.IPluginSettingsCollection<GenDescSettings, string>? storage;
+    private readonly SkyCD.SDK.Database.PluginData.IPluginSettingsCollection<GenDescSettings, string>? storage;
 
     private void OnSettingsChanged(object? sender, GenDescSettings settings) => translatorId = settings.AutomaticTranslator;
     public void Dispose()

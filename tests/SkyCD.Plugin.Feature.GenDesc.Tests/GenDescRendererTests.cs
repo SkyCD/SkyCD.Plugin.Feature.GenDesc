@@ -1,5 +1,5 @@
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +8,7 @@ using SkyCD.Plugin.Feature.GenDesc.Exceptions;
 using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.Rendering;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.TestSupport;
 using Xunit;
 
@@ -111,7 +111,7 @@ public class GenDescRendererTests
 
         var record = new CatalogItem("entry", "Example.Movie.2024.1080p.mkv", CatalogItemKind.File)
         {
-            Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
+            Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties)
         };
         return GenDescEntryContext.FromRecord(record);
     }

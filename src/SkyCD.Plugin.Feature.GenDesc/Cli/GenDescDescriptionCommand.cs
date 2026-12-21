@@ -2,13 +2,13 @@ using System;
 using System.Threading.Tasks;
 using CommandDotNet;
 using SkyCD.Plugin.Feature.GenDesc.Localization;
-using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.GenDesc.Cli;
 
 /// <summary>Prints the torrent-site description generated for a local file.</summary>
 [Command("description", Description = GenDescKeys.CatalogNamespace + ".message.cli_help.gen_desc_description.description")]
-public sealed class GenDescDescriptionCommand : ICliPluginCapability, ISupportsJsonOutput
+public sealed class GenDescDescriptionCommand : IConsolePluginCapability, IConsoleCommandJsonOutput
 {
     private volatile GenDescCliOperations operations = new();
     internal void SetOperations(GenDescCliOperations value) => operations = value;

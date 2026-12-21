@@ -15,7 +15,7 @@ using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.Parsing;
 using SkyCD.Plugin.Feature.GenDesc.Rendering;
 using SkyCD.Plugin.Feature.GenDesc.Views;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.MimeTypes;
 using SkyCD.UI.Controls.Selectors.MultiSelectDropdown;
 using SkyCD.UI.Localization;
 

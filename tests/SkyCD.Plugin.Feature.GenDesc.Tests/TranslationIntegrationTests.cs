@@ -9,10 +9,10 @@ using SkyCD.Plugin.Runtime.Discovery;
 using SkyCD.Plugin.Runtime.Documents;
 using SkyCD.Plugin.Runtime.Factories;
 using SkyCD.Plugin.Runtime.Managers;
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.AutoTranslation;
-using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Plugins;
+using SkyCD.SDK.Localization.AutomaticTranslation;
+using SkyCD.SDK.Console;
+using SkyCD.SDK.Localization;
 using SkyCD.TestSupport;
 using Xunit;
 
@@ -43,7 +43,7 @@ public sealed class TranslationIntegrationTests
         manager.ApplyDiscovery(new PluginDiscovery([provider, generator, consumer], []));
 
         var group = Assert.Single(manager.Plugins.Single(plugin => plugin.Id == generator.Id)
-            .Capabilities.OfType<ICliPluginCapability>(), command => command.GetType().Name == "GenDescCliCommand");
+            .Capabilities.OfType<IConsolePluginCapability>(), command => command.GetType().Name == "GenDescCliCommand");
         Assert.NotNull(group.GetType().GetProperty("Description")!.GetCustomAttribute<SubcommandAttribute>());
 
         var service = Assert.Single(consumer.Capabilities.OfType<TranslationConsumer>()).Service;

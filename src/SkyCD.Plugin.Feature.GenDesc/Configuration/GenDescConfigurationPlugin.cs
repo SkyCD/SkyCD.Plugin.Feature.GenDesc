@@ -1,5 +1,7 @@
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI;
+using SkyCD.SDK.Database.MimeTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,8 +12,7 @@ using SkyCD.Plugin.Feature.GenDesc.Localization;
 using SkyCD.Plugin.Feature.GenDesc.Models;
 using SkyCD.Plugin.Feature.GenDesc.ViewModels;
 using SkyCD.Plugin.Feature.GenDesc.Views;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Localization;
+using SkyCD.SDK.UI.Configuration;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Feature.GenDesc.Configuration;
