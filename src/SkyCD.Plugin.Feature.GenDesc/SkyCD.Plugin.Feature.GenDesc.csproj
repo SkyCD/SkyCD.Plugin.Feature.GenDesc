@@ -20,7 +20,7 @@
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
         <PackageReference Include="SkyCD.UI.Components" Version="[$(SkyCdUiComponentsVersion)]" />
-        <PackageReference Include="SkyCD.Text.Formatting" Version="[1.0.0]" />
+        <PackageReference Include="SkyCD.Text.Formatting" Version="[1.1.4]" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia" Version="12.1.6" />
